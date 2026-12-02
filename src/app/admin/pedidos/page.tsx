@@ -622,10 +622,10 @@ export default function PedidosPage() {
                             ))}
                           </div>
                           <div className="flex flex-wrap justify-between items-center gap-2 pt-2 border-t border-gray-100">
-                            <span className="font-bold text-amber-800">
+                            <span className="font-bold text-amber-800 shrink-0">
                               ${pedido.total.toFixed(2)}
                             </span>
-                            <div className="flex gap-2 min-w-0">
+                            <div className="flex flex-wrap justify-end gap-2 min-w-0 flex-1">
                               <button
                                 onClick={() => {
                                   setMensajes([]);
@@ -643,24 +643,28 @@ export default function PedidosPage() {
                               </button>
                               {(() => {
                                 const sig = siguienteEstadoAdmin(pedido.tipo, pedido.estado);
-                                if (sig) {
+                                const esperandoRepartidor =
+                                  pedido.tipo === "DOMICILIO" &&
+                                  (pedido.estado === "PREPARANDO" ||
+                                    pedido.estado === "LISTO") &&
+                                  !pedido.repartidorId;
+                                if (sig && !esperandoRepartidor) {
                                   return (
                                     <button
                                       onClick={() => cambiarEstado(pedido, sig)}
-                                      className="bg-amber-800 text-white px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold hover:bg-amber-900 transition shadow min-w-0 truncate"
+                                      className="bg-amber-800 text-white px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold hover:bg-amber-900 transition shadow min-w-0 truncate max-w-full"
                                     >
                                       {sig}
                                     </button>
                                   );
                                 }
-                                if (
-                                  pedido.tipo === "DOMICILIO" &&
-                                  pedido.estado === "LISTO" &&
-                                  !pedido.repartidorId
-                                ) {
+                                if (esperandoRepartidor) {
                                   return (
-                                    <span className="text-xs font-bold text-purple-700 bg-purple-50 border border-purple-200 px-3 py-1.5 rounded-lg whitespace-nowrap">
-                                      🛵 Esperando repartidor
+                                    <span
+                                      className="text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-1.5 rounded-lg text-center leading-tight whitespace-normal break-words max-w-[8.5rem]"
+                                      title="El pedido sigue en preparación hasta que un repartidor lo acepte"
+                                    >
+                                      🛵 Preparando
                                     </span>
                                   );
                                 }
@@ -670,7 +674,7 @@ export default function PedidosPage() {
                                   pedido.repartidorId
                                 ) {
                                   return (
-                                    <span className="text-xs font-bold text-purple-700 bg-purple-50 border border-purple-200 px-3 py-1.5 rounded-lg whitespace-nowrap">
+                                    <span className="text-xs font-bold text-purple-700 bg-purple-50 border border-purple-200 px-2 py-1.5 rounded-lg text-center leading-tight whitespace-normal break-words max-w-[8.5rem]">
                                       🛵 Repartidor asignado
                                     </span>
                                   );
